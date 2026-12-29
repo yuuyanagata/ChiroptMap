@@ -148,7 +148,7 @@ def verify_analysis_result(path, args, grid):
     for record in data.get("implementation", []):
         name = Path(record["path"].replace("\\", "/")).name
         if name not in ("stream_analysis.py", "stream.py"):
-            source = args.repo / "chiroptmap" / name
+            source = stream.PACKAGE_DIR / name
             if not source.is_file() or stream.sha256(source) != record["sha256"]:
                 raise ValueError(f"Phase source used different ChiroptMap code: {name}")
     factor = data["analysis"]["global_phase_factor"]
@@ -159,7 +159,7 @@ def verify_analysis_result(path, args, grid):
 
 def build_parser():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[2])
+    p.add_argument("--repo", type=Path, help="Check field modules against a source checkout")
     p.add_argument("--engine", choices=("orca", "gaussian"), required=True)
     p.add_argument("--json", type=Path)
     p.add_argument("--output", type=Path, required=True)
@@ -198,6 +198,7 @@ def main(argv=None):
         raise ValueError("Invalid block size, primitive chunk or origin")
     if Path(args.outprefix).name != args.outprefix or args.outprefix in ("", ".", ".."):
         raise ValueError("outprefix must be a simple file-name stem")
+    source_paths = [Path(__file__), Path(stream.__file__)] + stream.field_sources(args.repo)
     from chiroptmap.wfx import evaluate_mos
     (wfx, occupied, virtual, ew, mw, reference_e, reference_m, x, occ_full, virt_full,
      amplitude_meta) = stream._load_wavefunction(args)
@@ -288,11 +289,8 @@ def main(argv=None):
         "arguments": vars(args), "grid": grid.metadata(),
         "inputs": [{"path": str(path.resolve()), "sha256": stream.sha256(path)}
                    for path in (args.output, args.wfx, args.json) if path is not None],
-        "implementation": [
-            {"path": str(path.resolve()), "sha256": stream.sha256(path)}
-            for path in [Path(__file__), Path(stream.__file__)] + [
-                args.repo / "chiroptmap" / name for name in
-                ("wfx.py", "wfx_cubes.py", "orca_json.py", "orca.py", "gaussian.py", "densities.py")]],
+        "implementation": [{"path": str(path.resolve()), "sha256": stream.sha256(path)}
+                           for path in source_paths],
         "amplitudes": amplitude_meta, "global_field_phase": phase, "phase_source": phase_source,
         "operator_origin_bohr": args.origin,
         "projection_directions_EDTM_MDTM": ref_units.tolist(),

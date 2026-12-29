@@ -2,7 +2,10 @@
 
 ## 1. Overview
 
-ChiroptMap connects an excited-state calculation to two complementary results:
+Start with the [offline examples](../examples/offline/README.md) to check
+two saved grid comparisons and sum seven regional couplings. See the
+[state-field guide](STATE_ANALYSIS.md) for integrals and explicit precision
+targets. For complete program exports, the direct map commands provide
 
 1. a state table containing transition moments, `g_CPL`, excitation energy,
    wavelength, oscillator strength, and a radiative-rate estimate; and
@@ -22,6 +25,10 @@ python -m pip install .
 chiroptmap --help
 chiroptmap-gaussian-wfx --help
 chiroptmap-orca --help
+chiroptmap-state-fields --help
+chiroptmap-analytic --help
+chiroptmap-maps --help
+chiroptmap-check-convergence --help
 ```
 
 Only NumPy is required by ChiroptMap. Gaussian and ORCA are external licensed

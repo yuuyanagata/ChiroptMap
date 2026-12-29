@@ -1,47 +1,50 @@
 # Research data and manuscript reproduction
 
-The manuscript *ChiroptMap: Orbital-Cube-Free Transition-Moment Density Analysis
-with State-Resolved Cancellation Diagnostics*, by Yuuya Nagata and Takashi
-Hirose, uses two distinct public records:
+Yuuya Nagata and Takashi Hirose. *ChiroptMap: Mapping and testing cancellation in molecular transition moments*.
 
-| Record | Identifier | Contents |
+| Record | DOI | Use |
 | --- | --- | --- |
-| Documentation/citation release v0.3.1 | [10.5281/zenodo.24241780](https://doi.org/10.5281/zenodo.24241780) | Updated dataset/reproduction guidance and citation metadata; numerical algorithms unchanged from v0.3.0; MIT license |
-| Installable software v0.3.0 | [10.5281/zenodo.23644576](https://doi.org/10.5281/zenodo.23644576) | ChiroptMap software snapshot; MIT license |
-| Research dataset v1.0.0 | [10.5281/zenodo.23644802](https://doi.org/10.5281/zenodo.23644802) | Native quantum files, numerical results, parameters and frozen calculation implementations; CC BY 4.0 data with the original MIT licenses for code |
+| Software v0.3.2 | [10.5281/zenodo.25743976](https://doi.org/10.5281/zenodo.25743976) | Install the package and run the [offline examples](../examples/offline/README.md) |
+| Research data v1.1.0 | [10.5281/zenodo.24347726](https://doi.org/10.5281/zenodo.24347726) | Original input files, complete results, resource measurements and frozen production code |
+| Software v0.3.1 | [10.5281/zenodo.24241780](https://doi.org/10.5281/zenodo.24241780) | Previous documentation and citation release |
+| Software v0.3.0 | [10.5281/zenodo.23644576](https://doi.org/10.5281/zenodo.23644576) | Direct route for the live M1 resource measurement |
+| Software v0.2.0 | [10.5281/zenodo.22168280](https://doi.org/10.5281/zenodo.22168280) | Core used in the original direct-map benchmark |
 
-The manuscript's v0.3.0 software reference corresponds to the immutable
-[`v0.3.0` tag](https://github.com/yuuyanagata/ChiroptMap/tree/v0.3.0), commit
-`cd8e6eb016cf2d2a8fd1bb959b5d5b7f1487df2d`. Documentation added subsequently
-to `main` does not change that release. The dataset preserves the production
-implementations, including the inherited v0.2.0 direct-workflow core. Use those
-frozen implementations for exact reproduction of the deposited calculations;
-do not silently substitute the current package for them.
+The M1 measurement used the
+[`v0.3.0` tag](https://github.com/yuuyanagata/ChiroptMap/tree/v0.3.0),
+commit `cd8e6eb016cf2d2a8fd1bb959b5d5b7f1487df2d`. The dataset records
+the exact revisions for both routes in `resource_benchmark/SOFTWARE_PROVENANCE.json`.
+Use the frozen implementation for each historical calculation. To check
+existing results, compare a pair produced with the same implementation.
+Do not combine a newly generated grid with one from a different code revision.
 
 ## Archive and integrity
 
-The published `ChiroptMap_research_data_20261025.zip` contains 911 files and is
-1,810,549,238 bytes. Its SHA-256 is:
+The published `ChiroptMap_research_data_v1.1.0_merged.zip` contains 998 files
+and is 1,990,129,692 bytes. Its SHA-256 is
 
 ```text
-06770be0272ba44503e7ed7201e226a2f6631fb1ec57a4b95903ec023262f1d3
+68c06fc9c4cd758adf19b5fb02bf9df5eb261d41ac7dc972323eae8acee11df3
 ```
 
-`MANIFEST.csv` records the path, size and SHA-256 of all 910 payload files;
-the manifest itself is the remaining file. `DATA_DICTIONARY.txt` specifies
-directories, units and interpretation. The archive includes:
+`MANIFEST.csv` records the path, size and SHA-256 of all 997 payload files.
+The data are licensed under CC BY 4.0 and the accompanying code retains
+its MIT license. `DATA_DICTIONARY.txt` documents the units and directories.
+The archive includes the following material.
 
+- live M1 process-group memory and disk measurements for both routes
+  and the separate M1–M5 file inventory under `resource_benchmark/`
 - 27 additional quantum-calculation records, including ten exact-C2 scan
   points, four CAM controls, four Gaussian full-response endpoints, four
   unconstrained excited-state candidates, two ground-state geometries and
-  three M3-M5 TDA benchmarks;
-- four fixed-core composition/geometry controls in `fixed_core/`;
+  three M3-M5 TDA benchmarks
+- four fixed-core composition/geometry controls in `fixed_core/`
 - 22 production field conditions in `fields/` and two additional M5/S2
-  precision conditions in `precision/M5_S2/`;
+  precision conditions in `precision/M5_S2/`
 - eight separate S1 reference fields, sixteen post-processing controls, and
-  the five-molecule Gaussian/ORCA implementation benchmark;
+  the five-molecule Gaussian/ORCA implementation benchmark
 - unrounded tables in `derived/`, atom-region definitions in `definitions/`,
-  and numerical implementations in `code/`.
+  and numerical implementations in `code/`
 
 Quantum records and field conditions have different counts. Separable
 one-dimensional quadrature diagnostics are not additional full-grid fields.
@@ -50,10 +53,24 @@ Gaussian, ORCA and their licensed utilities are not distributed.
 
 ## Reproduction
 
-From the extracted dataset root, with Python 3.9 or later and NumPy:
+For a quick check of the full saved results, install ChiroptMap and run
+the following from the extracted dataset root. Use a new output path.
 
 ```bash
-python code/recompute.py fields/M1_R1/S2/h010/parameters.json --validate-only
+chiroptmap-check-convergence --coarse precision/M5_S2/h010/result.json --fine precision/M5_S2/h005/result.json --origin ElOri --partition whole_molecule --electric-rtol 0.005 --magnetic-rtol 0.0001 --cancellation-atol 0.001 --result precision.json
+```
+
+For the matching failed check, use `fields/benchmark_tda_M5/S2/h020/result.json`
+as the coarse input and `precision/M5_S2/h010/result.json` as the fine input.
+Use a different result filename. Check the newly written verdict and the
+individual tests. The first pair above returns 0. The coarser pair returns 1.
+
+To validate the availability of archived inputs, run the first command below.
+The second command starts a computationally expensive full-grid calculation
+with the frozen code. Run it only if you intend to regenerate the field.
+
+```bash
+python code/recompute.py fields/M1_R1/S2/h010/parameters.json --output NEW_DIRECTORY --validate-only
 python code/recompute.py fields/M1_R1/S2/h010/parameters.json --output NEW_DIRECTORY
 ```
 

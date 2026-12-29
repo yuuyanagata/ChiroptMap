@@ -16,5 +16,8 @@ _validation_smoke/
 *.wfx
 *.wfn
 *.json
+!examples/offline/data/m5_s2_h020.json
+!examples/offline/data/m5_s2_h010.json
+!examples/offline/data/m5_s2_h005.json
 *.out
 *.log

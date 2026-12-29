@@ -1,6 +1,6 @@
 # State-field analysis and grid precision
 
-The v0.3.0 commands post-process existing electronic-structure outputs. They do
+The state-field commands post-process existing electronic-structure outputs. They do
 not launch calculations, assign electronic-state symmetry or establish that an
 optimized geometry is a minimum. The original direct cube commands remain
 available with their existing defaults.
@@ -15,9 +15,9 @@ for export preparation. Select a positive, one-based root with `--state`.
 Neither command reconstructs ORCA full TD-DFT X/Y states, open-shell states or
 triplets. Confirm calculation termination and state identity independently.
 
-The public package contains the analysis methods. Calculation-specific input,
-output and result files belong in the associated research dataset; installing
-the package does not download them.
+The [offline examples](../examples/offline/README.md) contain small excerpts
+of archived results. For complete inputs, results and calculation code, see
+[the research data guide](RESEARCH_DATA.md).
 
 ## Whole-molecule calculation
 
@@ -212,3 +212,8 @@ including when `--origin` shifts its operator origin; it is distinct from the
 translated analytic axes of `chiroptmap-state-fields`. Its optional
 `--analysis-result` expects a matching `chiroptmap.analysis.stream` result,
 not the multi-origin state-field schema.
+
+When supplying `--repo`, use the matching checkout. The package may live in
+`src/chiroptmap/` or in the historical `chiroptmap/` location. File hashes
+must agree with the implementation in use. Keep the same implementation
+for a grid comparison or when reusing a stream result for map generation.

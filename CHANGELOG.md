@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 0.3.2 - 2026-12-29
+
+- Moved the package into `src/chiroptmap/` and the MIT license to `LICENSE.txt`.
+  Kept all seven entry points and the source-tree launchers.
+- Added [two offline examples](examples/offline/README.md) for grid
+  precision and regional coupling with attributed CC BY 4.0 data excerpts.
+- Updated citations and reproduction instructions to research data v1.1.0.
+- Updated source detection and tests for flat and src layouts. Numerical
+  algorithms and command-line defaults are unchanged. The source hashes
+  of modified modules change, so keep each calculation pair on one revision.
+
 ## 0.3.1 - 2026-11-15
 
 - Linked the research dataset, frozen reproduction commands and numerical

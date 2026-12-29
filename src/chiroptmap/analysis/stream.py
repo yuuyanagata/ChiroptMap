@@ -115,6 +115,26 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+PACKAGE_DIR = Path(__file__).resolve().parents[1]
+FIELD_MODULES = ("wfx.py", "wfx_cubes.py", "orca_json.py", "orca.py", "gaussian.py", "densities.py")
+
+
+def field_sources(repo: Path | None = None) -> list[Path]:
+    """Record the running package. An explicit checkout must match its field modules."""
+    paths = [PACKAGE_DIR / name for name in FIELD_MODULES]
+    if repo is not None:
+        checkout = repo / "src" / "chiroptmap"
+        if not checkout.is_dir():
+            checkout = repo / "chiroptmap"
+        if not checkout.is_dir():
+            raise FileNotFoundError(f"Cannot find ChiroptMap source in {repo}")
+        if checkout.resolve() != PACKAGE_DIR:
+            for path in paths:
+                if sha256(checkout / path.name) != sha256(path):
+                    raise ValueError(f"--repo differs from the running ChiroptMap package: {path.name}")
+    return paths
+
+
 def load_regions(path: Path | None, n_atoms: int) -> tuple[list[str], np.ndarray, dict]:
     if path is None:
         labels = [f"atom_{i + 1}" for i in range(n_atoms)]
@@ -565,7 +585,7 @@ def integrate(wfx, occupied, virtual, ew, mw, reference_e, reference_m, grid: Gr
 
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[2])
+    p.add_argument("--repo", type=Path, help="Check field modules against a source checkout")
     p.add_argument("--engine", choices=("orca", "gaussian"), required=True)
     p.add_argument("--json", type=Path, help="ORCA canonical-MO and TDA JSON")
     p.add_argument("--output", type=Path, required=True, help="ORCA output or Gaussian log")
@@ -607,8 +627,7 @@ def main(argv=None):
         raise ValueError("Block and primitive chunk sizes must be positive")
     if not np.isfinite(args.origin).all():
         raise ValueError("Origin must be finite")
-    if not (args.repo / "chiroptmap").is_dir():
-        raise FileNotFoundError(f"Cannot find ChiroptMap source in {args.repo}")
+    source_paths = [Path(__file__)] + field_sources(args.repo)
     (wfx, occ, virt, ew, mw, e, m, x, occ_full, virt_full, amplitude_meta) = _load_wavefunction(args)
     grid = (cube_header_grid(args.reference_cube, wfx) if args.reference_cube else
             snapped_grid(wfx.coordinates_bohr, args.spacing, args.padding, args.snap, args.bounds))
@@ -616,9 +635,6 @@ def main(argv=None):
     paths = [args.output, args.wfx] + ([args.json] if args.json else [])
     if args.reference_cube:
         paths.append(args.reference_cube)
-    source_paths = [Path(__file__)] + [
-        args.repo / "chiroptmap" / name for name in (
-            "wfx.py", "wfx_cubes.py", "orca_json.py", "orca.py", "gaussian.py", "densities.py")]
     report = {
         "schema": "chiroptmap-stream-analysis-1",
         "status": "dry-run" if args.dry_run else (

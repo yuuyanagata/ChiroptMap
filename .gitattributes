@@ -8,3 +8,5 @@
 *.gjf text eol=lf
 *.inp text eol=lf
 *.bat text eol=crlf
+examples/offline/data/*.json text eol=lf
+examples/offline/data/*.csv text eol=lf

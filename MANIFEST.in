@@ -1,4 +1,6 @@
 include README.md
-include LICENSE
+include LICENSE.txt CITATION.cff CHANGELOG.md
+include ChiroptMap.py gaussian_wfx_transition_cubes.py orca_transition_cubes.py
 recursive-include docs *.md
 recursive-include examples *.bat *.sh *.md *.inp *.gjf *.xyz
+recursive-include examples/offline *.py *.csv *.json
